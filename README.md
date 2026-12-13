@@ -1,5 +1,7 @@
 <div align="center">
 
+<img alt="Uninstaller Tool banner" src="https://i.postimg.cc/2SQKzT9D/image.png">
+
 # File In Use Unlocker
 
 **A fourth button in the Windows "File In Use" window: close the process that holds the file and let Windows retry.**
