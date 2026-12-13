@@ -1,0 +1,10 @@
+build/
+out/
+.vs/
+.vscode/
+*.user
+*.log
+*.obj
+*.o
+dist/
+installer/FileUnlockRetrySetup.exe
