@@ -68,9 +68,25 @@ bool FindRetryElement(IUIAutomation* automation, HWND window, IUIAutomationEleme
     VariantInit(&id);
     id.vt = VT_BSTR;
     id.bstrVal = SysAllocString(kRetryAutomationId);
-    Com<IUIAutomationCondition> condition;
-    const HRESULT status = automation->CreatePropertyCondition(UIA_AutomationIdPropertyId, id, &condition);
+    Com<IUIAutomationCondition> idCondition;
+    const HRESULT idStatus = automation->CreatePropertyCondition(UIA_AutomationIdPropertyId, id, &idCondition);
     VariantClear(&id);
+    if (FAILED(idStatus) || !idCondition) {
+        return false;
+    }
+    VARIANT offscreen;
+    VariantInit(&offscreen);
+    offscreen.vt = VT_BOOL;
+    offscreen.boolVal = VARIANT_FALSE;
+    Com<IUIAutomationCondition> visibleCondition;
+    const HRESULT visibleStatus = automation->CreatePropertyCondition(UIA_IsOffscreenPropertyId, offscreen,
+                                                                      &visibleCondition);
+    VariantClear(&offscreen);
+    if (FAILED(visibleStatus) || !visibleCondition) {
+        return false;
+    }
+    Com<IUIAutomationCondition> condition;
+    const HRESULT status = automation->CreateAndCondition(idCondition.value, visibleCondition.value, &condition);
     if (FAILED(status) || !condition) {
         return false;
     }
@@ -78,8 +94,8 @@ bool FindRetryElement(IUIAutomation* automation, HWND window, IUIAutomationEleme
     if (FAILED(root->FindFirst(TreeScope_Descendants, condition.value, &element)) || !element) {
         return false;
     }
-    BOOL offscreen = FALSE;
-    if (FAILED(element->get_CurrentIsOffscreen(&offscreen)) || offscreen) {
+    BOOL isOffscreen = FALSE;
+    if (FAILED(element->get_CurrentIsOffscreen(&isOffscreen)) || isOffscreen) {
         return false;
     }
     if (result != nullptr) {

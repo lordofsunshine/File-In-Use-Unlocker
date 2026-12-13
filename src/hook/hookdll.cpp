@@ -84,12 +84,12 @@ void RestoreDialogLayout(Entry& entry)
             if (IsWindow(control.window)) {
                 SetWindowPos(control.window, nullptr, control.rect.left, control.rect.top,
                              control.rect.right - control.rect.left, control.rect.bottom - control.rect.top,
-                             SWP_NOZORDER | SWP_NOACTIVATE);
+                             SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
             }
         }
         if (entry.originalWindowWidth > 0 && entry.originalWindowHeight > 0) {
             SetWindowPos(entry.dialog, nullptr, 0, 0, entry.originalWindowWidth, entry.originalWindowHeight,
-                         SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+                         SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
         }
     }
     if (sameWindow) {
@@ -384,7 +384,8 @@ HWND CreatePatchedButton(HWND dialog, const std::wstring& text, RECT rect, Dialo
         fur::LogWrite(fur::LogLevel::Info, L"button %p created, window text length %zu", window, wcslen(check));
     }
     SendMessageW(window, WM_SETFONT, reinterpret_cast<WPARAM>(attached->font), FALSE);
-    SetWindowPos(window, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    SetWindowPos(window, HWND_TOP, 0, 0, 0, 0,
+                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
     Entry entry;
     entry.dialog = dialog;
     entry.button = window;
@@ -401,7 +402,8 @@ bool ResizeDialogToFit(HWND dialog, int extraWidth)
         return false;
     }
     return SetWindowPos(dialog, nullptr, 0, 0, windowRect.right - windowRect.left + extraWidth,
-                        windowRect.bottom - windowRect.top, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE) != FALSE;
+                        windowRect.bottom - windowRect.top,
+                        SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS) != FALSE;
 }
 
 HWND AddToClassicDialog(HWND dialog, const std::wstring& text, SIZE* resultSize)
@@ -471,7 +473,7 @@ HWND AddToClassicDialog(HWND dialog, const std::wstring& text, SIZE* resultSize)
     }
     for (const Item& item : items) {
         SetWindowPos(item.window, nullptr, item.rect.left + delta, item.rect.top, 0, 0,
-                     SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+                     SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
     }
     RECT rect = {};
     rect.left = anchorPoint.x - gap - width;
@@ -501,11 +503,11 @@ HWND AddToClassicDialog(HWND dialog, const std::wstring& text, SIZE* resultSize)
             if (IsWindow(item.window)) {
                 SetWindowPos(item.window, nullptr, item.rect.left, item.rect.top,
                              item.rect.right - item.rect.left, item.rect.bottom - item.rect.top,
-                             SWP_NOZORDER | SWP_NOACTIVATE);
+                             SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
             }
         }
         SetWindowPos(dialog, nullptr, 0, 0, originalWindowWidth, originalWindowHeight,
-                     SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+                     SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
     }
     DeleteObject(font);
     return button;
@@ -569,7 +571,8 @@ void PruneButtons()
             GetWindowRect(it->button, &rect);
             POINT center = {(rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2};
             if (WindowFromPoint(center) != it->button) {
-                SetWindowPos(it->button, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+                SetWindowPos(it->button, HWND_TOP, 0, 0, 0, 0,
+                             SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
             }
         }
         ++it;
